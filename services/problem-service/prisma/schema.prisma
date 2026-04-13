@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Problem {
+  id          String       @id @default(uuid())
+  title       String
+  slug        String       @unique
+  description String
+  difficulty  Difficulty
+  createdAt   DateTime     @default(now())
+
+  testCases   TestCase[]
+  tags        ProblemTag[]
+}
+
+model TestCase {
+  id             String   @id @default(uuid())
+  input          String
+  expectedOutput String
+  isHidden       Boolean  @default(true)
+
+  problemId      String
+  problem        Problem  @relation(fields: [problemId], references: [id])
+}
+
+model Tag {
+  id        String       @id @default(uuid())
+  name      String       @unique
+  problems  ProblemTag[]
+}
+
+model ProblemTag {
+  problemId String
+  tagId     String
+
+  problem   Problem @relation(fields: [problemId], references: [id])
+  tag       Tag     @relation(fields: [tagId], references: [id])
+
+  @@id([problemId, tagId])
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
